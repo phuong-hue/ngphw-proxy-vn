@@ -15,7 +15,7 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Create Project Specification (JSON)
+      - name: Create Project Spec
         run: |
           cat << 'EOF' > project.json
           {
