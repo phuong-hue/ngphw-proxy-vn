@@ -1,0 +1,6 @@
+{
+  "name": "DELTA PROXY VN",
+  "description": "Giao diện quản lý Proxy Delta VIP, Mod Skin Nhân Vật và Tối ưu Định vị cho Free Fire & Free Fire Max trên iOS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
