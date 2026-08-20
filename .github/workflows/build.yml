@@ -7,40 +7,26 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-14
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 18
+      - name: Select Xcode Version
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app
 
-      - name: Install Dependencies
+      - name: Build Native iOS App
         run: |
-          npm install
-          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          xcodebuild -project ThreeOneOSFive.xcodeproj -scheme 3105 -configuration Release -destination "generic/platform=iOS" -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
 
-      - name: Build Web Assets
-        run: npm run build
-
-      - name: Initialize Capacitor iOS
+      - name: Package IPA
         run: |
-          npx cap init "NGPHW-PROXY" "com.ngphw.deltaproxy" --web-dir dist
-          npx cap add ios
-          npx cap copy ios
-
-      - name: Compile IPA
-        run: |
-          cd ios/App
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -derivedDataPath build -allowProvisioningUpdates CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
           mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
-          zip -r NGPHW-PROXY.ipa Payload
+          cp -r build/Build/Products/Release-iphoneos/3105.app Payload/
+          zip -r 3105.ipa Payload
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NGPHW-PROXY-IPA
-          path: ios/App/NGPHW-PROXY.ipa
+          name: 3105-Release-IPA
+          path: 3105.ipa
