@@ -7,12 +7,17 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-14
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      - name: Build Native iOS App (Target 3105)
+      - name: Kiểm tra thư mục dự án
+        run: |
+          echo "=== Danh sách file hiện có trên GitHub ==="
+          ls -la
+
+      - name: Build Native iOS App
         run: |
           mkdir -p build
           xcodebuild \
@@ -26,14 +31,14 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             AD_HOC_CODE_SIGNING_ALLOWED=YES
 
-      - name: Package IPA
+      - name: Đóng gói file IPA
         run: |
           mkdir -p Payload
           cp -r build/3105.app Payload/
           zip -r 3105.ipa Payload
 
-      - name: Upload IPA Artifact
+      - name: Tải file IPA lên Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: 3105-IPA
+          name: 3105-Release-IPA
           path: 3105.ipa
