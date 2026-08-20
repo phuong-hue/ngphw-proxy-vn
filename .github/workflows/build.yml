@@ -12,41 +12,45 @@ jobs:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      - name: Setup Shared Scheme
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Create Project Specification
         run: |
-          mkdir -p ThreeOneOSFive.xcodeproj/xcshareddata/xcschemes
-          cat << 'EOF' > ThreeOneOSFive.xcodeproj/xcshareddata/xcschemes/3105.xcscheme
-          <?xml version="1.0" encoding="UTF-8"?>
-          <Scheme
-             LastUpgradeVersion = "1540"
-             version = "1.7">
-             <BuildAction
-                parallelizeBuildables = "YES"
-                buildImplicitDependencies = "YES">
-                <BuildActionEntries>
-                   <BuildActionEntry
-                      buildForTesting = "YES"
-                      buildForRunning = "YES"
-                      buildForProfiling = "YES"
-                      buildForArchiving = "YES"
-                      buildForAnalyzing = "YES">
-                      <BuildableReference
-                         BuildableIdentifier = "primary"
-                         BlueprintIdentifier = "3105A001"
-                         BuildableName = "3105.app"
-                         BlueprintName = "3105"
-                         ReferencedContainer = "container:ThreeOneOSFive.xcodeproj">
-                      </BuildableReference>
-                   </BuildActionEntry>
-                </BuildActionEntries>
-             </BuildAction>
-          </Scheme>
+          cat << 'EOF' > project.yml
+          name: 3105
+          options:
+            bundleIdPrefix: com.apple.mobile
+            deploymentTarget:
+              iOS: "16.0"
+          targets:
+            3105:
+              type: application
+              platform: iOS
+              deploymentTarget: "16.0"
+              sources:
+                - path: ThreeOneOSFive
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: com.apple.mobile.MobileHouseArrest
+                  PRODUCT_NAME: "3105"
+                  INFOPLIST_FILE: ThreeOneOSFive/Info.plist
+                  SWIFT_OBJC_BRIDGING_HEADER: ThreeOneOSFive/ThreeOneOSFive-Bridging-Header.h
+                  SWIFT_VERSION: "5.0"
+                  OTHER_LDFLAGS: "-lz"
+                  CODE_SIGNING_ALLOWED: "NO"
+                  CODE_SIGNING_REQUIRED: "NO"
+                  CODE_SIGN_IDENTITY: ""
+                  AD_HOC_CODE_SIGNING_ALLOWED: "YES"
           EOF
 
-      - name: Build iOS App with Xcode
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build Application
         run: |
           xcodebuild build \
-            -project ThreeOneOSFive.xcodeproj \
+            -project 3105.xcodeproj \
             -scheme 3105 \
             -configuration Release \
             -sdk iphoneos \
