@@ -14,12 +14,13 @@ jobs:
 
       - name: Build Native iOS App (Target 3105)
         run: |
+          mkdir -p build
           xcodebuild \
             -project ThreeOneOSFive.xcodeproj \
             -target 3105 \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath build \
+            CONFIGURATION_BUILD_DIR="$(pwd)/build" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -28,7 +29,7 @@ jobs:
       - name: Package IPA
         run: |
           mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/3105.app Payload/
+          cp -r build/3105.app Payload/
           zip -r 3105.ipa Payload
 
       - name: Upload IPA Artifact
