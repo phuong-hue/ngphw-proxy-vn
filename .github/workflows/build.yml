@@ -12,33 +12,59 @@ jobs:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      - name: Kiểm tra thư mục dự án
+      - name: Create Shared Scheme for Xcode
         run: |
-          echo "=== Danh sách file hiện có trên GitHub ==="
-          ls -la
+          mkdir -p ThreeOneOSFive.xcodeproj/xcshareddata/xcschemes
+          cat << 'EOF' > ThreeOneOSFive.xcodeproj/xcshareddata/xcschemes/3105.xcscheme
+          <?xml version="1.0" encoding="UTF-8"?>
+          <Scheme
+             LastUpgradeVersion = "1540"
+             version = "1.7">
+             <BuildAction
+                parallelizeBuildables = "YES"
+                buildImplicitDependencies = "YES">
+                <BuildActionEntries>
+                   <BuildActionEntry
+                      buildForTesting = "YES"
+                      buildForRunning = "YES"
+                      buildForProfiling = "YES"
+                      buildForArchiving = "YES"
+                      buildForAnalyzing = "YES">
+                      <BuildableReference
+                         BuildableIdentifier = "primary"
+                         BlueprintIdentifier = "3105A001"
+                         BuildableName = "3105.app"
+                         BlueprintName = "3105"
+                         ReferencedContainer = "container:ThreeOneOSFive.xcodeproj">
+                      </BuildableReference>
+                   </BuildActionEntry>
+                </BuildActionEntries>
+             </BuildAction>
+          </Scheme>
+          EOF
 
-      - name: Build Native iOS App
+      - name: Build iOS Application
         run: |
-          mkdir -p build
-          xcodebuild \
+          xcodebuild build \
             -project ThreeOneOSFive.xcodeproj \
-            -target 3105 \
+            -scheme 3105 \
             -configuration Release \
             -sdk iphoneos \
-            CONFIGURATION_BUILD_DIR="$(pwd)/build" \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             AD_HOC_CODE_SIGNING_ALLOWED=YES
 
-      - name: Đóng gói file IPA
+      - name: Package IPA
         run: |
           mkdir -p Payload
-          cp -r build/3105.app Payload/
+          APP_PATH=$(find build -name "3105.app" -type d | head -n 1)
+          cp -r "$APP_PATH" Payload/
           zip -r 3105.ipa Payload
 
-      - name: Tải file IPA lên Artifacts
+      - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 3105-Release-IPA
+          name: 3105-IPA
           path: 3105.ipa
