@@ -18,13 +18,13 @@ jobs:
       - name: Create Project Specification
         run: |
           cat << 'EOF' > project.yml
-          name: 3105
+          name: "3105"
           options:
             bundleIdPrefix: com.apple.mobile
             deploymentTarget:
               iOS: "16.0"
           targets:
-            3105:
+            "3105":
               type: application
               platform: iOS
               deploymentTarget: "16.0"
@@ -36,6 +36,7 @@ jobs:
                   PRODUCT_NAME: "3105"
                   INFOPLIST_FILE: ThreeOneOSFive/Info.plist
                   SWIFT_OBJC_BRIDGING_HEADER: ThreeOneOSFive/ThreeOneOSFive-Bridging-Header.h
+                  HEADER_SEARCH_PATHS: "$(SRCROOT)/ThreeOneOSFive"
                   SWIFT_VERSION: "5.0"
                   OTHER_LDFLAGS: "-lz"
                   CODE_SIGNING_ALLOWED: "NO"
