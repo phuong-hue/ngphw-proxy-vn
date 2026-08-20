@@ -12,7 +12,7 @@ jobs:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      - name: Create Shared Scheme for Xcode
+      - name: Setup Shared Scheme
         run: |
           mkdir -p ThreeOneOSFive.xcodeproj/xcshareddata/xcschemes
           cat << 'EOF' > ThreeOneOSFive.xcodeproj/xcshareddata/xcschemes/3105.xcscheme
@@ -43,7 +43,7 @@ jobs:
           </Scheme>
           EOF
 
-      - name: Build iOS Application
+      - name: Build iOS App with Xcode
         run: |
           xcodebuild build \
             -project ThreeOneOSFive.xcodeproj \
@@ -56,7 +56,7 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             AD_HOC_CODE_SIGNING_ALLOWED=YES
 
-      - name: Package IPA
+      - name: Package to IPA
         run: |
           mkdir -p Payload
           APP_PATH=$(find build -name "3105.app" -type d | head -n 1)
